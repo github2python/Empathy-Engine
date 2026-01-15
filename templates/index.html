@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Empathy Engine</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="{{ url_for('static', filename='images/logo.jpg') }}"
+    />
+
+    <style>
+      :root {
+        --primary: #8b5cf6;
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f8fafc;
+      }
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+      }
+
+      .container {
+        width: 90%;
+        max-width: 700px;
+        background: var(--card);
+        padding: 2rem;
+        border-radius: 1rem;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        border: 1px solid #334155;
+      }
+
+      h1 {
+        text-align: center;
+        margin: 0;
+        font-weight: 300;
+        font-size: 2.2rem;
+      }
+      h1 span {
+        color: var(--primary);
+        font-weight: 700;
+      }
+      .subtitle {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 0.95rem;
+        margin-bottom: 2rem;
+        margin-top: 0.5rem;
+      }
+
+      /* CONTROLS */
+      .controls {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 1rem;
+      }
+
+      select {
+        background: #334155;
+        color: white;
+        border: 1px solid #475569;
+        padding: 0.8rem;
+        border-radius: 0.5rem;
+        flex: 1;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+
+      textarea {
+        width: 100%;
+        height: 120px;
+        background: #0f172a;
+        border: 2px solid #334155;
+        color: white;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        font-size: 1.1rem;
+        box-sizing: border-box;
+        resize: none;
+        transition: 0.3s;
+        margin-top: 0.5rem;
+      }
+      textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+      }
+
+      button {
+        width: 100%;
+        margin-top: 1.5rem;
+        padding: 1rem;
+        background: linear-gradient(135deg, #8b5cf6, #6366f1);
+        color: white;
+        border: none;
+        border-radius: 0.5rem;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+      }
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+        background: #475569;
+      }
+
+      .result-box {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: #0f172a;
+        border-radius: 0.5rem;
+        display: none;
+        border: 1px solid #334155;
+        animation: fadeIn 0.5s;
+      }
+      .stat-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .stat-item {
+        background: #1e293b;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        text-align: center;
+        border: 1px solid #334155;
+      }
+      .stat-label {
+        display: block;
+        font-size: 0.8rem;
+        color: #94a3b8;
+        margin-bottom: 0.4rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .stat-value {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: white;
+        word-wrap: break-word;
+      }
+
+      audio {
+        width: 100%;
+        margin-top: 0.5rem;
+        height: 40px;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Emotion Colors */
+      .pos {
+        color: #4ade80;
+      }
+      .neg {
+        color: #f87171;
+      }
+      .sad {
+        color: #60a5fa;
+      }
+      .fear {
+        color: #c084fc;
+      }
+      .neu {
+        color: #cbd5e1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>The <span>Empathy</span> Engine</h1>
+      <p class="subtitle">Hybrid Synthesis: Heuristic & Generative AI</p>
+
+      <div class="controls">
+        <select id="modelSelect">
+          <option value="standard">Standard Engine (Fast & Accurate)</option>
+          <option value="generative">Generative AI (SOTA - Slower)</option>
+        </select>
+      </div>
+
+      <textarea
+        id="textInput"
+        placeholder="Type something emotional..."
+      ></textarea>
+      <button id="generateBtn" onclick="processText()">Generate Voice</button>
+
+      <div class="result-box" id="resultBox">
+        <div class="stat-grid">
+          <div class="stat-item">
+            <span class="stat-label">Detected Emotion</span>
+            <span id="emotionVal" class="stat-value">...</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Intensity</span>
+            <span id="intensityVal" class="stat-value">...</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label" id="label1">Parameter 1</span>
+            <span id="val1" class="stat-value">...</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label" id="label2">Parameter 2</span>
+            <span id="val2" class="stat-value">...</span>
+          </div>
+        </div>
+
+        <div
+          id="aiPromptBox"
+          style="
+            display: none;
+            background: #1e293b;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            border: 1px dashed #6366f1;
+          "
+        >
+          <span class="stat-label">Generative AI Prompt Used:</span>
+          <p
+            id="aiPromptText"
+            style="
+              color: #cbd5e1;
+              font-size: 0.9rem;
+              font-style: italic;
+              margin-top: 5px;
+            "
+          ></p>
+        </div>
+
+        <audio id="audioPlayer" controls></audio>
+      </div>
+    </div>
+
+    <script>
+      async function processText() {
+        const text = document.getElementById("textInput").value;
+        const mode = document.getElementById("modelSelect").value;
+        const btn = document.getElementById("generateBtn");
+        const resultBox = document.getElementById("resultBox");
+
+        if (!text) return alert("Please enter some text!");
+
+        // UX: Show different loading messages
+        if (mode === "generative") {
+          btn.innerText = "Generating AI Audio (Approx 10-20s)...";
+        } else {
+          btn.innerText = "Synthesizing...";
+        }
+        btn.disabled = true;
+
+        try {
+          const response = await fetch("/synthesize", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: text, mode: mode }),
+          });
+
+          const data = await response.json();
+          if (data.error) throw data.error;
+
+          // 1. Common Stats
+          const eLabel = data.detected_emotion;
+          const eEl = document.getElementById("emotionVal");
+          eEl.innerText = eLabel.toUpperCase().replace("_", " ");
+
+          // Colors
+          eEl.className = "stat-value";
+          const happy = [
+            "joy",
+            "love",
+            "excitement",
+            "optimism",
+            "amusement",
+            "admiration",
+            "gratitude",
+            "pride",
+            "relief",
+          ];
+          const angry = ["anger", "annoyance", "disapproval", "disgust"];
+          const sad = [
+            "sadness",
+            "grief",
+            "remorse",
+            "disappointment",
+            "embarrassment",
+          ];
+          const fear = ["fear", "nervousness", "confusion"];
+
+          if (happy.includes(eLabel)) eEl.classList.add("pos");
+          else if (angry.includes(eLabel)) eEl.classList.add("neg");
+          else if (sad.includes(eLabel)) eEl.classList.add("sad");
+          else if (fear.includes(eLabel)) eEl.classList.add("fear");
+          else eEl.classList.add("neu");
+
+          document.getElementById("intensityVal").innerText =
+            (data.detected_intensity * 100).toFixed(0) + "%";
+
+          // 2. Mode Specific Stats
+          const promptBox = document.getElementById("aiPromptBox");
+
+          if (mode === "generative") {
+            // Show Prompt
+            document.getElementById("label1").innerText = "Model";
+            document.getElementById("val1").innerText = "Parler-TTS (Mini)";
+            document.getElementById("label2").innerText = "Status";
+            document.getElementById("val2").innerText = "Generated";
+
+            promptBox.style.display = "block";
+            document.getElementById("aiPromptText").innerText =
+              '"' + data.stats.prompt_used + '"';
+          } else {
+            // Show Rate/Pitch
+            document.getElementById("label1").innerText = "Pitch Shift";
+            document.getElementById("val1").innerText = data.stats.pitch;
+            document.getElementById("label2").innerText = "Speed Shift";
+            document.getElementById("val2").innerText = data.stats.rate;
+
+            promptBox.style.display = "none";
+          }
+
+          // 3. Play Audio
+          const audio = document.getElementById("audioPlayer");
+          audio.src = data.audio_url;
+          audio.play();
+
+          resultBox.style.display = "block";
+        } catch (err) {
+          alert("Error: " + err);
+        } finally {
+          btn.innerText = "Generate Voice";
+          btn.disabled = false;
+        }
+      }
+    </script>
+  </body>
+</html>

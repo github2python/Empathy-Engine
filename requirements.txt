@@ -1,0 +1,7 @@
+flask
+edge-tts
+transformers
+torch
+scipy
+soundfile
+git+https://github.com/huggingface/parler-tts.git
